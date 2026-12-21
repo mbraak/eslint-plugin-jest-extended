@@ -13,16 +13,16 @@ jobs:
     runs-on: ${{ inputs.os }}
 
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: lts/*
-          cache: yarn
+          cache: npm
       - name: install
-        run: yarn
+        run: npm i
       - name: run tests
-        run: yarn test
+        run: npm run test
         env:
           CI: true
