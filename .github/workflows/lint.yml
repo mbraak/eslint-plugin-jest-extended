@@ -8,15 +8,20 @@ jobs:
   commitlint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: wagoid/commitlint-github-action@v6
+      - uses: actions/setup-node@v7
         with:
-          configFile: './package.json'
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          node-version: lts/*
+          cache: npm
+      - name: Install
+        run: npm ci --ignore-scripts
+      - name: Lint commit messages
+        run: >-
+          npx commitlint --from ${{ github.event.pull_request.base.sha }} --to
+          ${{ github.event.pull_request.head.sha }} --verbose
   danger:
     # temporarily disable the danger step
     if: false
@@ -26,10 +31,10 @@ jobs:
       pull-requests: write # to create comment
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Danger
-        uses: danger/danger-js@13.0.4
+        uses: danger/danger-js@14.2.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
